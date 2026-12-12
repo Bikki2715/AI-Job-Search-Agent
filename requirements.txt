@@ -1,0 +1,37 @@
+# Backend
+fastapi
+uvicorn[standard]
+python-multipart
+
+# AI and Agent Orchestration
+langgraph
+langchain
+langchain-groq
+
+# Data Processing
+pandas
+numpy
+
+# Resume and Document Parsing
+pypdf
+python-docx
+
+# Frontend
+streamlit
+
+# Database
+sqlalchemy
+psycopg2-binary
+
+# Configuration
+python-dotenv
+pydantic-settings
+
+# HTTP Requests
+requests
+httpx
+
+# Testing
+pytest
+
+reportlab
