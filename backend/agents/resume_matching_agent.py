@@ -128,3 +128,60 @@ class ResumeMatchingAgent:
             "overall_score": overall_score,
             "category": category
         }
+    def match_resume_with_job(
+        self,
+        candidate_skills: List[str],
+        required_skills: List[str],
+        candidate_experience: str,
+        required_experience: str,
+        candidate_education: str,
+        required_education: str
+    ) -> Dict[str, Any]:
+        """Generate a complete resume-to-job matching report."""
+
+        skill_result = self.calculate_skill_match(
+            candidate_skills, required_skills
+        )
+
+        experience_result = self.calculate_experience_match(
+            candidate_experience, required_experience
+        )
+
+        education_result = self.calculate_education_match(
+            candidate_education, required_education
+        )
+
+        overall_result = self.calculate_overall_match(
+            skill_result["match_percentage"],
+            experience_result["experience_match"],
+            education_result["education_match"]
+        )
+        recommendations = self.generate_recommendations(skill_result)
+
+        return {
+            "agent": self.agent_name,
+            "skill_analysis": skill_result,
+            "experience_analysis": experience_result,
+            "education_analysis": education_result,
+            "overall_analysis": overall_result,
+            "recommendations": recommendations
+        }
+    def generate_recommendations(
+        self, skill_analysis: Dict[str, Any]
+    ) -> List[str]:
+        """Generate recommendations based on missing skills."""
+
+        recommendations = []
+
+        missing_skills = skill_analysis.get("missing_skills", [])
+
+        if missing_skills:
+            recommendations.append(
+                "Improve these missing skills: " + ", ".join(missing_skills)
+            )
+        else:
+            recommendations.append(
+                "Your technical skills match all listed job requirements."
+            )
+
+        return recommendations
