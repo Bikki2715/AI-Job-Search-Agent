@@ -96,27 +96,57 @@ class ResumeAnalysisAgent:
 
         return experience_details
 
+    
     def extract_projects(self, resume_text: str) -> list:
-        """Identify project-related lines from resume text."""
+        """Extract actual project details while ignoring section headings."""
 
-        project_keywords = [
+        project_headings = [
             "projects",
-            "project:",
+            "academic projects",
+            "personal projects",
+            "project experience",
             "academic project",
-            "personal project",
-            "mini project",
-            "major project"
+            "personal project"
+        ]
+
+        other_section_headings = [
+            "education",
+            "technical skills",
+            "skills",
+            "work experience",
+            "professional experience",
+            "experience",
+            "certifications",
+            "achievements",
+            "languages",
+            "interests",
+            "activities"
         ]
 
         project_details = []
+        inside_projects_section = False
 
         for line in resume_text.splitlines():
-            for keyword in project_keywords:
-                if keyword.lower() in line.lower():
-                    project_details.append(line.strip())
-                    break
+            cleaned_line = line.strip()
+
+            if not cleaned_line:
+                continue
+
+            normalized_line = cleaned_line.lower().strip(": ")
+
+            if normalized_line in project_headings:
+                inside_projects_section = True
+                continue
+
+            if normalized_line in other_section_headings:
+                inside_projects_section = False
+                continue
+
+            if inside_projects_section:
+                project_details.append(cleaned_line)
 
         return project_details
+
     def extract_certifications(self, resume_text: str) -> list:
         """Identify certifications mentioned in resume text."""
 
