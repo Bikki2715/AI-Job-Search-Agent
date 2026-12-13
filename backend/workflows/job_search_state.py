@@ -1,5 +1,7 @@
 
 from typing import TypedDict, List, Dict, Any
+from typing_extensions import Annotated
+import operator
 
 
 class JobSearchState(TypedDict, total=False):
@@ -30,5 +32,5 @@ class JobSearchState(TypedDict, total=False):
     # Cover letter generation
     cover_letters: List[Dict[str, Any]]
 
-    # Workflow messages
-    messages: List[str]
+    # Workflow messages - append messages from every node
+    messages: Annotated[List[str], operator.add]
