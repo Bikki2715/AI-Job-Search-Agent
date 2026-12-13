@@ -1,5 +1,6 @@
-from typing import Dict, Any
+
 from typing import Dict, Any, List
+
 
 class EligibilityAgent:
     """Agent responsible for checking job eligibility."""
@@ -20,6 +21,7 @@ class EligibilityAgent:
                 return False
 
         return True
+
     def check_experience_eligibility(self, job: Dict[str, Any]) -> bool:
         """Check whether a job is suitable for freshers."""
 
@@ -41,6 +43,7 @@ class EligibilityAgent:
                 return True
 
         return False
+
     def check_role_eligibility(self, job: Dict[str, Any]) -> bool:
         """Check whether a job matches target career roles."""
 
@@ -62,14 +65,17 @@ class EligibilityAgent:
                 return True
 
         return False
+
     def check_location_eligibility(
-        self, job: Dict[str, Any], preferred_locations: List[str]
+        self,
+        job: Dict[str, Any],
+        preferred_locations: List[str]
     ) -> bool:
         """Check whether a job matches preferred locations."""
 
         job_location = str(job.get("location", "")).lower().strip()
 
-        if not job_location:
+        if not job_location or not preferred_locations:
             return False
 
         for location in preferred_locations:
@@ -77,8 +83,11 @@ class EligibilityAgent:
                 return True
 
         return False
+
     def check_skill_eligibility(
-        self, job: Dict[str, Any], candidate_skills: List[str]
+        self,
+        job: Dict[str, Any],
+        candidate_skills: List[str]
     ) -> Dict[str, Any]:
         """Compare job requirements with candidate skills."""
 
@@ -88,13 +97,18 @@ class EligibilityAgent:
             required_skills = []
 
         candidate_skills_lower = {
-            skill.lower().strip() for skill in candidate_skills
+            skill.lower().strip()
+            for skill in candidate_skills
+            if isinstance(skill, str)
         }
 
         matched_skills = []
         missing_skills = []
 
         for skill in required_skills:
+            if not isinstance(skill, str):
+                continue
+
             if skill.lower().strip() in candidate_skills_lower:
                 matched_skills.append(skill)
             else:
@@ -104,10 +118,13 @@ class EligibilityAgent:
             "matched_skills": matched_skills,
             "missing_skills": missing_skills,
             "match_percentage": (
-                round(len(matched_skills) / len(required_skills) * 100, 2)
+                round(
+                    len(matched_skills) / len(required_skills) * 100, 2
+                )
                 if required_skills else 0
             )
         }
+
     def evaluate_job(
         self,
         job: Dict[str, Any],
@@ -119,12 +136,15 @@ class EligibilityAgent:
         valid_job = self.check_eligibility(job)
         experience_eligible = self.check_experience_eligibility(job)
         role_eligible = self.check_role_eligibility(job)
+
         location_eligible = self.check_location_eligibility(
-            job, preferred_locations
+            job,
+            preferred_locations
         )
 
         skill_analysis = self.check_skill_eligibility(
-            job, candidate_skills
+            job,
+            candidate_skills
         )
 
         overall_eligible = (
@@ -135,6 +155,7 @@ class EligibilityAgent:
         )
 
         return {
+            **job,
             "job_title": job.get("title", ""),
             "company": job.get("company", ""),
             "experience": job.get("experience", ""),
@@ -146,6 +167,7 @@ class EligibilityAgent:
             "skill_analysis": skill_analysis,
             "overall_eligible": overall_eligible
         }
+
     def filter_eligible_jobs(
         self,
         jobs: List[Dict[str, Any]],
@@ -167,6 +189,7 @@ class EligibilityAgent:
                 eligible_jobs.append(result)
 
         return eligible_jobs
+
     def generate_eligibility_summary(
         self,
         total_jobs: int,
