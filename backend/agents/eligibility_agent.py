@@ -137,6 +137,8 @@ class EligibilityAgent:
         return {
             "job_title": job.get("title", ""),
             "company": job.get("company", ""),
+            "experience": job.get("experience", ""),
+            "required_education": job.get("required_education", ""),
             "valid_job": valid_job,
             "experience_eligible": experience_eligible,
             "role_eligible": role_eligible,
