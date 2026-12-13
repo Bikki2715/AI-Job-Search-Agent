@@ -147,25 +147,70 @@ class ResumeAnalysisAgent:
 
         return project_details
 
+    
     def extract_certifications(self, resume_text: str) -> list:
-        """Identify certifications mentioned in resume text."""
+        """Extract certification details while ignoring section headings."""
+
+        certification_headings = [
+            "certifications",
+            "certification",
+            "licenses and certifications",
+            "courses and certifications",
+            "training and certifications"
+        ]
+
+        other_section_headings = [
+            "education",
+            "skills",
+            "technical skills",
+            "projects",
+            "academic projects",
+            "personal projects",
+            "work experience",
+            "professional experience",
+            "experience",
+            "achievements",
+            "languages",
+            "interests",
+            "activities"
+        ]
 
         certification_keywords = [
-            "certification",
             "certified",
             "certificate",
+            "certification",
             "course completion",
             "professional certificate",
-         "training certificate"
+            "training certificate"
         ]
 
         certification_details = []
+        inside_certifications_section = False
 
         for line in resume_text.splitlines():
-            for keyword in certification_keywords:
-                if keyword.lower() in line.lower():
-                    certification_details.append(line.strip())
-                    break
+            cleaned_line = line.strip()
+
+            if not cleaned_line:
+                continue
+
+            normalized_line = cleaned_line.lower().strip(": ")
+
+            if normalized_line in certification_headings:
+                inside_certifications_section = True
+                continue
+
+            if normalized_line in other_section_headings:
+                inside_certifications_section = False
+                continue
+
+            if inside_certifications_section:
+                certification_details.append(cleaned_line)
+                continue
+
+            if any(
+                keyword in cleaned_line.lower()
+                for keyword in certification_keywords
+            ):
+                certification_details.append(cleaned_line)
 
         return certification_details
-    
